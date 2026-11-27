@@ -1,0 +1,27 @@
+unit: generate-test-cases
+bindings:
+  - type: route-declaration
+    name: "POST /api/generate-tests"
+    source_loc: "backend/src/routes/generate.ts:8"
+    target: "generateRouter"
+    must_appear_in_target: true
+    notes: "Router is mounted at /api/generate-tests by backend/src/server.ts."
+runtime_config:
+  - key: "groq_API_KEY"
+    source_loc: "backend/src/llm/groqClient.ts:17"
+    source: env
+    default_value: ""
+    must_appear_in_target: true
+    notes: "Bearer token for the upstream Groq-compatible API."
+  - key: "groq_API_BASE"
+    source_loc: "backend/src/llm/groqClient.ts:18"
+    source: env
+    default_value: "https://api.groq.com/openai/v1"
+    must_appear_in_target: true
+    notes: "Base URL for the upstream chat completions endpoint."
+  - key: "groq_MODEL"
+    source_loc: "backend/src/llm/groqClient.ts:19"
+    source: env
+    default_value: "llama3-8b-8192"
+    must_appear_in_target: true
+    notes: "Model name sent to the upstream service."

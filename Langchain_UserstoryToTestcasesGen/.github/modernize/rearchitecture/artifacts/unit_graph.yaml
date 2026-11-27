@@ -1,0 +1,65 @@
+units:
+  - name: story-to-tests-page
+    trigger: page
+    trigger_detail: "Browser navigation to /, bootstrapped by frontend/index.html and frontend/src/main.tsx"
+    source_anchors:
+      - path: frontend/index.html
+        line: 10
+      - path: frontend/src/main.tsx
+        line: 6
+      - path: frontend/src/App.tsx
+        line: 5
+      - path: frontend/src/api.ts
+        line: 5
+      - path: frontend/src/types.ts
+        line: 1
+    exported_signature:
+      - method: "React component App() -> JSX.Element"
+        source_loc: "frontend/src/App.tsx:5"
+        stability: may_change
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: generate-test-cases
+        via: "POST request from frontend/src/api.ts:7"
+    shared_refs: []
+
+  - name: generate-test-cases
+    trigger: route
+    trigger_detail: "POST /api/generate-tests (mounted by backend/src/server.ts:37)"
+    source_anchors:
+      - path: backend/src/routes/generate.ts
+        line: 8
+      - path: backend/src/schemas.ts
+        line: 3
+      - path: backend/src/prompt.ts
+        line: 33
+      - path: backend/src/llm/groqClient.ts
+        line: 48
+    exported_signature:
+      - method: "POST /api/generate-tests(GenerateRequest) -> GenerateResponse"
+        source_loc: "backend/src/routes/generate.ts:8"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: express-server-bootstrap
+        used_fields:
+          - app
+
+  - name: health-check
+    trigger: route
+    trigger_detail: "GET /api/health"
+    source_anchors:
+      - path: backend/src/server.ts
+        line: 32
+    exported_signature:
+      - method: "GET /api/health() -> {status: string, timestamp: ISO-8601 string}"
+        source_loc: "backend/src/server.ts:32"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: express-server-bootstrap
+        used_fields:
+          - app
+          - PORT

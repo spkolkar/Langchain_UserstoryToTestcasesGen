@@ -1,0 +1,2 @@
+flows: []
+notes: "No implicit state written by one externally triggered unit and read by another was found. The browser page uses local React component state; the backend has no session, database, cache, or cross-request application state in the inspected source."

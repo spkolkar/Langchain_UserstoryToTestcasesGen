@@ -1,0 +1,49 @@
+unit: generate-test-cases
+side_effects:
+  - source_loc: "backend/src/llm/groqClient.ts:48"
+    effect: "Sends the system and user prompts to the configured Groq-compatible chat completions service."
+    must_preserve: true
+branches:
+  - source_loc: "backend/src/routes/generate.ts:14"
+    condition: "Request body does not satisfy GenerateRequestSchema."
+    behavior: "Return HTTP 400 with a validation error."
+    must_preserve: true
+  - source_loc: "backend/src/routes/generate.ts:35"
+    condition: "The LLM content cannot be parsed as JSON."
+    behavior: "Return HTTP 502 with an invalid-JSON error."
+    must_preserve: true
+  - source_loc: "backend/src/routes/generate.ts:46"
+    condition: "Parsed LLM content does not satisfy GenerateResponseSchema."
+    behavior: "Return HTTP 502 with a schema mismatch error. The LLM JSON must include promptTokens and completionTokens because response validation happens before the route adds the upstream usage values."
+    must_preserve: true
+  - source_loc: "backend/src/routes/generate.ts:63"
+    condition: "Groq call or its content validation fails."
+    behavior: "Return HTTP 502 with a generation-service error."
+    must_preserve: true
+  - source_loc: "backend/src/routes/generate.ts:70"
+    condition: "An unexpected error escapes route processing."
+    behavior: "Return HTTP 500 with a generic internal server error."
+    must_preserve: true
+error_paths:
+  - source_loc: "backend/src/routes/generate.ts:14"
+    trigger: "Required text fields are absent or empty."
+    outcome: "Return HTTP 400 and a Zod validation message."
+    contract: "JSON object with error string."
+    must_preserve: true
+  - source_loc: "backend/src/routes/generate.ts:35"
+    trigger: "Groq response content is not valid JSON."
+    outcome: "Return HTTP 502."
+    contract: "JSON object with error set to 'LLM returned invalid JSON format'."
+    must_preserve: true
+  - source_loc: "backend/src/routes/generate.ts:46"
+    trigger: "Groq JSON does not contain fields required by GenerateResponseSchema."
+    outcome: "Return HTTP 502."
+    contract: "JSON object with error set to 'LLM response does not match expected schema'."
+    must_preserve: true
+  - source_loc: "backend/src/llm/groqClient.ts:60"
+    trigger: "The upstream HTTP response is not successful, has no content, or contains malformed JSON."
+    outcome: "Propagate to the route's LLM failure handler, returning HTTP 502."
+    contract: "JSON object with error set to 'Failed to generate tests from LLM service'."
+    must_preserve: true
+concurrency:
+  model: async

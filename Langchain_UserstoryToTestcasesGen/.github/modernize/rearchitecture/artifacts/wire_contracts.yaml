@@ -1,0 +1,35 @@
+contracts:
+  - name: "Generate test cases"
+    unit: generate-test-cases
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/src/routes/generate.ts:8"
+    contract:
+      method: "POST"
+      path: "/api/generate-tests"
+      request: "{storyTitle: string (non-empty), acceptanceCriteria: string (non-empty), description?: string, additionalInfo?: string}"
+      response: "{cases: TestCase[], model?: string, promptTokens: number, completionTokens: number}; TestCase={id: string, title: string, steps: string[], testData?: string, expectedResult: string, category: string}"
+      error: "400 invalid request; 502 upstream/JSON/schema generation failure; 500 unexpected route failure; 404 unknown route"
+      auth: "No authentication middleware found"
+    target_contract:
+      method: "POST /api/generate-tests"
+      notes: "No target platform is specified; this records the current HTTP interface and response shape."
+    semantic_divergence: []
+
+  - name: "Health check"
+    unit: health-check
+    type: rest
+    stability: must_preserve
+    source_loc: "backend/src/server.ts:32"
+    contract:
+      method: "GET"
+      path: "/api/health"
+      request: "No request body"
+      response: "{status: \"OK\", timestamp: ISO-8601 string}"
+      error: "No endpoint-specific error contract; unknown paths return 404 JSON"
+      auth: "No authentication middleware found"
+    target_contract:
+      method: "GET /api/health"
+      notes: "No target platform is specified; this records the current health endpoint."
+    semantic_divergence: []
+

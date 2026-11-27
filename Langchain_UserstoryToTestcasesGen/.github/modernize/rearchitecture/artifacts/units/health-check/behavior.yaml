@@ -1,0 +1,11 @@
+unit: health-check
+side_effects: []
+branches: []
+error_paths:
+  - source_loc: "backend/src/server.ts:48"
+    trigger: "A request does not match a registered route."
+    outcome: "Return HTTP 404 with a JSON route-not-found error."
+    contract: "JSON object with error set to 'Route not found'."
+    must_preserve: true
+concurrency:
+  model: event-loop

@@ -1,0 +1,16 @@
+modules:
+  - name: express-server-bootstrap
+    kind: config
+    source_loc: "backend/src/server.ts:21"
+    used_by_units:
+      - generate-test-cases
+      - health-check
+    fields:
+      - name: app
+        type: "express.Application"
+      - name: PORT
+        type: "string | number"
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Shared Express application bootstrap, middleware, route mounting, and listener used by both API endpoints."

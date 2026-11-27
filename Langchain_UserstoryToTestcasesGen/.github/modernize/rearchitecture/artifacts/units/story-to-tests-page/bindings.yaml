@@ -1,0 +1,21 @@
+unit: story-to-tests-page
+bindings:
+  - type: route-declaration
+    name: "Vite-served root page"
+    source_loc: "frontend/index.html:10"
+    target: "frontend/src/main.tsx"
+    must_appear_in_target: true
+    notes: "HTML loads the TypeScript React entrypoint into the root element."
+  - type: convention
+    name: "React root mount"
+    source_loc: "frontend/src/main.tsx:6"
+    target: "App"
+    must_appear_in_target: true
+    notes: "Mounts the page under React.StrictMode."
+runtime_config:
+  - key: "VITE_API_BASE_URL"
+    source_loc: "frontend/src/api.ts:3"
+    source: env
+    default_value: "http://localhost:8081/api"
+    must_appear_in_target: true
+    notes: "Base URL for browser requests to the backend."

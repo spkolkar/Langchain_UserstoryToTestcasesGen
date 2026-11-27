@@ -1,0 +1,15 @@
+unit: health-check
+bindings:
+  - type: route-declaration
+    name: "GET /api/health"
+    source_loc: "backend/src/server.ts:32"
+    target: "Express app"
+    must_appear_in_target: true
+    notes: "Returns a status marker and a newly generated ISO timestamp."
+runtime_config:
+  - key: "PORT"
+    source_loc: "backend/src/server.ts:21"
+    source: env
+    default_value: "8080"
+    must_appear_in_target: true
+    notes: "Port used by the shared HTTP listener."

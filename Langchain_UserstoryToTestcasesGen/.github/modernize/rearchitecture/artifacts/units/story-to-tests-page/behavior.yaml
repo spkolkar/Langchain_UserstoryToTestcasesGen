@@ -1,0 +1,37 @@
+unit: story-to-tests-page
+side_effects:
+  - source_loc: "frontend/src/App.tsx:40"
+    effect: "Submits the entered story data to the backend generation endpoint and stores a successful response in page state."
+    must_preserve: true
+  - source_loc: "frontend/src/App.tsx:17"
+    effect: "Toggles expansion state for a selected generated test case."
+    must_preserve: true
+branches:
+  - source_loc: "frontend/src/App.tsx:34"
+    condition: "Story title or acceptance criteria is empty after trimming."
+    behavior: "Do not submit and show the required-fields error."
+    must_preserve: true
+  - source_loc: "frontend/src/App.tsx:44"
+    condition: "Generation request succeeds."
+    behavior: "Show generated test cases and optional model/token metadata."
+    must_preserve: true
+  - source_loc: "frontend/src/App.tsx:46"
+    condition: "Generation request rejects."
+    behavior: "Show the error message in the page output area."
+    must_preserve: true
+  - source_loc: "frontend/src/App.tsx:605"
+    condition: "Request is pending."
+    behavior: "Show loading state and disable the submit button."
+    must_preserve: true
+  - source_loc: "frontend/src/App.tsx:653"
+    condition: "A test-case row is selected."
+    behavior: "Render or hide the selected case's detailed steps."
+    must_preserve: true
+error_paths:
+  - source_loc: "frontend/src/api.ts:14"
+    trigger: "The HTTP request returns a non-success status or fetch rejects."
+    outcome: "Reject the API helper promise; page displays the resulting message."
+    contract: "HTTP error JSON's error string is surfaced when parseable; otherwise a status-based or network error is surfaced."
+    must_preserve: true
+concurrency:
+  model: event-loop
